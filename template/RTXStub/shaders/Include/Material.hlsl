@@ -136,6 +136,20 @@ GeometryInfo GetGeometryInfo(HitInfo hitInfo, ObjectInstance objectInstance) {
     // Catch cases where vertex color is not provided (block breaking overlay).
     if (!colorByteOffset) geometryInfo.color = 1;
 
+    // Block breaking overlay has a different vertex format which uses full float32 instead of float16 for geometry position, so we have to read position for it here, as a special case.
+    const bool isBlockBreakingOverlay = objectInstance.flags == (kObjectInstanceFlagAlphaTestThresholdHalf | kObjectInstanceFlagTextureAlphaControlsVertexColor);
+    if (isBlockBreakingOverlay) {
+        geometryInfo.modelSpacePosition = 0..xxx;
+        [unroll]
+        for (uint i = 0; i < 3; ++i)
+        {
+            uint address = (vertices[i] + objectInstance.vertexOffsetInBaseVertices) * objectInstance.vertexStride;
+    
+            positions[i] = vertexBuffer.Load<float3>(address + positionByteOffset);
+            geometryInfo.modelSpacePosition += geometryInfo.barycentric[i] * positions[i];
+        }
+    }
+
     geometryInfo.modelSpaceGeometryNormal = normalize(cross((positions[1] - positions[0]), (positions[2] - positions[0])));
     // vertexNormal = normalize(vertexNormal); // Vertex normal is not normalized as GeometryInfo is meant to pass raw attribute values.
 
