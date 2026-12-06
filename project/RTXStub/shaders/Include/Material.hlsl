@@ -117,14 +117,14 @@ GeometryInfo GetGeometryInfo(HitInfo hitInfo, ObjectInstance objectInstance) {
         // Note: use vertexOffsetInBaseVertices for vanilla vertexBuffers and vertexOffsetInParallelVertices for custom buffers (face buffers and irradiance cache)
         uint address = (vertices[i] + objectInstance.vertexOffsetInBaseVertices) * objectInstance.vertexStride;
    
-        positions[i] = vertexBuffer.Load<float16_t4>(address + positionByteOffset).xyz;
+        positions[i] = vertexBuffer.Load<float16_t3>(address + positionByteOffset);
         geometryInfo.modelSpacePosition += geometryInfo.barycentric[i] * positions[i];
 
         // TODO: sometimes the game may not supply motion vector offset, in that case do we also check for `previousPositionOffset != 0`
         // or should this be left as is, since in that case it will use offset of 0 which is a curent frame position?
         if (objectInstance.flags & kObjectInstanceFlagHasMotionVectors)
         {
-            geometryInfo.modelSpacePreviousPosition += geometryInfo.barycentric[i] * vertexBuffer.Load<float16_t4>(address + previousPositionOffset).xyz;
+            geometryInfo.modelSpacePreviousPosition += geometryInfo.barycentric[i] * vertexBuffer.Load<float16_t3>(address + previousPositionOffset);
         }
 
         geometryInfo.color += geometryInfo.barycentric[i] * unpackVertexColor(vertexBuffer.Load(address + colorByteOffset));
